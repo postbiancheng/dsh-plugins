@@ -1,8 +1,8 @@
 {
   "format": 1,
   "title": {
-    "en": "postbiancheng DSH plugins",
-    "zh": "postbiancheng 的 DSH 插件"
+    "en": "My Plugins",
+    "zh": "我的插件"
   },
   "description": {
     "en": "DeepSeek Harness plugins published by postbiancheng",

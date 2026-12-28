@@ -6,6 +6,7 @@ DeepSeek Harness（DSH）插件索引源及插件源码。
 
 在 DSH 中打开 **插件**，启用实验性插件 **自定义插件索引**，然后进入 **发现（Discover）** → **添加索引源**，填入以下任一地址：
 
+- 推荐（GitHub Pages，发现页下拉菜单显示简短名称）：https://postbiancheng.github.io/dsh-plugins/index.json
 - Git 仓库：https://github.com/postbiancheng/dsh-plugins
 - 原始 JSON：https://raw.githubusercontent.com/postbiancheng/dsh-plugins/main/index.json
 
