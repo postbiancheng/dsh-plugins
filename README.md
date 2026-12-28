@@ -16,6 +16,7 @@ DeepSeek Harness（DSH）插件索引源及插件源码。
 | 插件 | 版本 | 说明 |
 | --- | --- | --- |
 | [dsh-model-badge](plugins/dsh-model-badge/) | 1.0.0 | 为 OpenCode Go 的 DeepSeek V4.1 Flash 显示蓝色 1214 标签 |
+| [dsh-narration-policy](https://github.com/postbiancheng/dsh-narration-policy) | 1.7.1 | 优化 DeepSeek Harness 的叙述策略 |
 
 如果之前手动在 cordis.patch.yml 中通过本地文件路径启用了同一个插件，请在从索引安装前移除原来的手动配置，避免重复加载。
 
