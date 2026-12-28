@@ -1,0 +1,60 @@
+{
+  "format": 1,
+  "title": {
+    "en": "postbiancheng DSH plugins",
+    "zh": "postbiancheng 的 DSH 插件"
+  },
+  "description": {
+    "en": "DeepSeek Harness plugins published by postbiancheng",
+    "zh": "postbiancheng 发布的 DeepSeek Harness 插件"
+  },
+  "metadata": {
+    "categories": {
+      "ui": {
+        "title": {
+          "en": "UI",
+          "zh": "界面"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "dsh-model-badge",
+      "title": {
+        "en": "Model Badge",
+        "zh": "模型标签"
+      },
+      "description": {
+        "en": "Native blue 1214 badge for OpenCode Go DeepSeek V4.1 Flash",
+        "zh": "为 OpenCode Go 的 DeepSeek V4.1 Flash 显示蓝色 1214 标签"
+      },
+      "author": "postbiancheng",
+      "homepage": "https://github.com/postbiancheng/dsh-plugins/tree/main/plugins/dsh-model-badge",
+      "repository": {
+        "url": "https://github.com/postbiancheng/dsh-plugins",
+        "directory": "plugins/dsh-model-badge"
+      },
+      "metadata": {
+        "category": "ui",
+        "keywords": [
+          "model",
+          "badge",
+          "DeepSeek"
+        ]
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1798427090,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/postbiancheng/dsh-plugins",
+            "commit": "26cfaeb39654afb9534e080b826cdba5d9cf514b",
+            "path": "plugins/dsh-model-badge"
+          }
+        }
+      ]
+    }
+  ]
+}
