@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { execFileSync } from 'node:child_process'
-import { PLUGIN, SOURCE, syncIndex, checkReleaseTag } from './index-policy.mjs'
+import { PLUGIN, NPM_PLUGIN, SOURCE, syncIndex, syncNpmIndex, checkReleaseTag } from './index-policy.mjs'
 
 const REPO = 'postbiancheng/dsh-narration-policy'
 const API = 'https://api.github.com'
@@ -48,6 +48,7 @@ function candidate(dir, ref, event, releaseTag) {
   const commit = git(dir, ['rev-parse', '--verify', `${ref}^{commit}`])
   const manifest = JSON.parse(git(dir, ['show', `${commit}:package.json`]))
   const timestamp = Number(git(dir, ['show', '-s', '--format=%ct', commit]))
+  if (manifest.name === NPM_PLUGIN) return null // scoped releases are indexed only after npm publication
   if (manifest.name !== PLUGIN) throw Error('Unexpected source package identity')
   if (event === 'release') checkReleaseTag(manifest.version, releaseTag)
   return { manifest, commit, timestamp, event, releaseTag }
@@ -80,8 +81,8 @@ async function main() {
       catch (error) { console.warn(`::warning::Skip inconsistent release ${tag}: ${error.message}`) }
     }
     // Published release comes first when a version appears both on main and as a release.
-    candidates.sort((a,b)=>Number(b.event==='release')-Number(a.event==='release'))
-    for (const value of candidates) {
+    const legacyCandidates=candidates.filter(Boolean).sort((a,b)=>Number(b.event==='release')-Number(a.event==='release'))
+    for (const value of legacyCandidates) {
       const version = value.manifest.version
       const existing = result.index.plugins.find(p=>p.name===PLUGIN)?.versions.find(v=>v.version===version)
       if(existing) {
@@ -99,6 +100,12 @@ async function main() {
       const synced = syncIndex({ ...result, ...value })
       if(synced.changed) { result = synced; added++; console.log(`Index ${version} @ ${value.commit}`) }
     }
+    const registry = await fetch('https://registry.npmjs.org/'+encodeURIComponent(NPM_PLUGIN), {signal:AbortSignal.timeout(20000)})
+    if (registry.ok) {
+      const synced=syncNpmIndex({...result,metadata:await registry.json()})
+      if(synced.changed){result=synced;added++;console.log(synced.reason)}
+    } else if (registry.status!==404) throw Error('npm registry error: '+registry.status)
+    else console.log('Scoped npm package not yet published; keeping legacy index.')
     if (added) {
       writeFileSync(indexPath, JSON.stringify(result.index,null,2)+'\n')
       writeFileSync(readmePath,result.readme)

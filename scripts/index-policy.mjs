@@ -82,3 +82,50 @@ export function syncIndex({ index, readme, manifest, commit, timestamp, event = 
   return { changed: true, reason: `publish ${version}`, index: next, readme: updatedReadme }
 }
 
+
+// The npm package has a new scope, so it is a distinct DSH package identity.
+// Preserve the legacy Git pins rather than relabeling them as npm releases.
+export const NPM_PLUGIN = '@postbiancheng/dsh-narration-policy'
+export function syncNpmIndex({ index, readme, metadata }) {
+  if (!metadata || metadata.name !== NPM_PLUGIN || !metadata.versions || !metadata.time) fail('Invalid npm registry metadata')
+  if (index?.format !== 1 || !Array.isArray(index.plugins)) fail('Unexpected plugin index format')
+  const legacy = index.plugins.filter(p=>p.name===PLUGIN)
+  const existing = index.plugins.filter(p=>p.name===NPM_PLUGIN)
+  if (legacy.length!==1 || existing.length>1 || legacy[0].repository?.url!==SOURCE) fail('Unexpected narration-policy index identities')
+  const published=[]
+  for(const [version,m] of Object.entries(metadata.versions)){
+    parseVersion(version)
+    if(m.name!==NPM_PLUGIN || m.version!==version || m.deprecated || m.private===true || m.dsh?.bundle?.patch!=='./cordis.patch.yml') continue
+    const repo=m.repository?.url
+    if(![SOURCE, SOURCE+'.git','git+'+SOURCE+'.git'].includes(repo)) fail('Unexpected npm repository')
+    const timestamp=Date.parse(metadata.time[version])
+    if(!Number.isFinite(timestamp)) fail('Missing npm publish timestamp')
+    const dsh=m.engines?.dsh
+    if(dsh!==undefined && (typeof dsh!=='string'||!dsh.trim()||dsh.startsWith('workspace:'))) fail('Invalid npm DSH engine range')
+    published.push({version,publishTimestamp:Math.floor(timestamp/1000),source:{type:'npm'},...(dsh===undefined?{}:{engines:{dsh}})})
+  }
+  const versions=new Map((existing[0]?.versions??[]).map(v=>[v.version,v]))
+  let count=0
+  for(const v of published) if(!versions.has(v.version)){versions.set(v.version,v);count++}
+  if(!count) return {index,readme,changed:false,reason:'No new registry versions'}
+  const next=structuredClone(index)
+  const old=next.plugins.find(p=>p.name===PLUGIN)
+  old.title={en:'Narration Policy (legacy Git)',zh:'叙述策略（旧 Git 版）'}
+  let target=next.plugins.find(p=>p.name===NPM_PLUGIN)
+  if(!target){
+    target={...structuredClone(old),name:NPM_PLUGIN,title:{en:'Narration Policy',zh:'叙述策略'},versions:[]}
+    next.plugins.splice(next.plugins.indexOf(old),0,target)
+  }
+  target.versions=[...versions.values()].sort((a,b)=>compareVersions(b.version,a.version))
+  const best=target.versions.find(v=>parseVersion(v.version).pre.length===0)??target.versions[0]
+  const row=`| [@postbiancheng/dsh-narration-policy](https://www.npmjs.com/package/@postbiancheng/dsh-narration-policy) | ${best.version} | 叙述策略（npm；我的插件支持更新） |`
+  const pattern=/^\| \[@postbiancheng\/dsh-narration-policy\]\(https:\/\/www\.npmjs\.com\/package\/@postbiancheng\/dsh-narration-policy\) \|[^\r\n]*$/gm
+  let updatedReadme
+  if([...readme.matchAll(pattern)].length===1) updatedReadme=readme.replace(pattern,row)
+  else if([...readme.matchAll(pattern)].length===0) {
+    const legacyRow=/^(\| \[dsh-narration-policy\]\(https:\/\/github\.com\/postbiancheng\/dsh-narration-policy\) \|[^\r\n]*)$/m
+    if(!legacyRow.test(readme)) fail('Missing legacy README row')
+    updatedReadme=readme.replace(legacyRow,(_all,line)=>row+'\n'+line)
+  } else fail('Duplicate npm README row')
+  return {index:next,readme:updatedReadme,changed:true,reason:`Index ${count} npm versions`}
+}

@@ -42,7 +42,7 @@ DeepSeek Harness（DSH）插件索引源及插件源码。
 
 ## 自动更新 / Automatic publishing
 
-叙述策略插件索引由本仓库的 GitHub Action 自动同步，无需跨仓库 PAT 或 App 密钥。
+叙述策略插件索引由本仓库的 GitHub Action 自动同步，无需跨仓库 PAT 或 App 密钥。新版本通过 npm 注册表发布，索引只在 npm 实际可查询后收录；保留旧 Git 版本与其他插件。旧版本迁移时先卸载旧包，再安装 @postbiancheng/dsh-narration-policy，避免重复加载。
 
 - 在 [叙述策略仓库](https://github.com/postbiancheng/dsh-narration-policy) 修改插件并提升 `package.json` 版本，推送到 main 或发布匹配版本的 GitHub Release（例如 `v1.7.3`）。
 - 索引仓库约每 10 分钟检测公开 main 和已发布 Release，读取固定提交的 manifest，并等待该提交的源仓库 `test` CI 成功。GitHub 调度可能排队；也可立即手动运行 Actions → **Sync plugin index and deploy Pages**。

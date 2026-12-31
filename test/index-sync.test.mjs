@@ -76,3 +76,27 @@ test('rejects bad manifest, unknown plugin, invalid commit or corrupted index', 
   assert.throws(()=>syncIndex(input({index:a})),/Invalid existing version/)
   assert.throws(()=>syncIndex(input({readme:'no version row'})),/README version row/)
 })
+
+import {syncNpmIndex,NPM_PLUGIN} from '../scripts/index-policy.mjs'
+const npmMeta=(v='1.7.3')=>({name:NPM_PLUGIN,time:{[v]:'2027-01-01T00:00:00Z'},versions:{[v]:{name:NPM_PLUGIN,version:v,dsh:{bundle:{patch:'./cordis.patch.yml'}},repository:{url:'git+'+SOURCE+'.git'},engines:{dsh:'^0.4.0-rc.2'}}}})
+test('published scoped versions create a new npm entry without deleting legacy Git pins',()=>{
+ const base=index(),r=syncNpmIndex({index:base,readme,metadata:npmMeta()})
+ assert.equal(r.changed,true)
+ const scoped=r.index.plugins.find(p=>p.name===NPM_PLUGIN)
+ assert.deepEqual(scoped.versions[0].source,{type:'npm'})
+ assert.deepEqual(r.index.plugins.find(p=>p.name===PLUGIN).versions,base.plugins[1].versions)
+ assert.deepEqual(r.index.plugins[0],base.plugins[0])
+ assert.match(r.readme,/@postbiancheng\/dsh-narration-policy/)
+ const again=syncNpmIndex({...r,metadata:npmMeta()})
+ assert.equal(again.changed,false)
+})
+test('npm history remains immutable, older pins preserved, new versions appended',()=>{
+ const r=syncNpmIndex({index:index(),readme,metadata:npmMeta()})
+ const next=syncNpmIndex({...r,metadata:npmMeta('1.7.4')})
+ assert.deepEqual(next.index.plugins.find(p=>p.name===NPM_PLUGIN).versions.map(v=>v.version),['1.7.4','1.7.3'])
+ assert.match(next.readme,/\| 1\.7\.4 \| 叙述策略/)
+})
+test('rejects mismatched npm repo or timestamp',()=>{
+ const m=npmMeta();m.versions['1.7.3'].repository.url='https://example.com/other'
+ assert.throws(()=>syncNpmIndex({index:index(),readme,metadata:m}),/Unexpected npm repository/)
+})
