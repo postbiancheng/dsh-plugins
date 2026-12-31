@@ -39,3 +39,13 @@ DeepSeek Harness（DSH）插件索引源及插件源码。
        }
 
 4. 校验 index.json 后，单独提交索引改动，并推送到 main。
+
+## 自动更新 / Automatic publishing
+
+叙述策略插件索引由本仓库的 GitHub Action 自动同步，无需跨仓库 PAT 或 App 密钥。
+
+- 在 [叙述策略仓库](https://github.com/postbiancheng/dsh-narration-policy) 修改插件并提升 `package.json` 版本，推送到 main 或发布匹配版本的 GitHub Release（例如 `v1.7.3`）。
+- 索引仓库约每 10 分钟检测公开 main 和已发布 Release，读取固定提交的 manifest，并等待该提交的源仓库 `test` CI 成功。GitHub 调度可能排队；也可立即手动运行 Actions → **Sync plugin index and deploy Pages**。
+- 仅新增尚未收录版本，保留旧版本及其他插件；同版本不会覆盖旧提交，Release tag 必须匹配 package.json。推送冲突会重读并重试，不强推。
+- 使用当前索引仓库的短期 GITHUB_TOKEN 提交 index.json 和 README，Pages 由同一工作流显式部署。因为默认 Token 提交不会自动触发现有 Pages 的分支构建，所以 Pages 源设为 GitHub Actions。
+- 启用检测脚本不执行外部插件代码，也不会读取或保存任何 PAT。GitHub 对长期无活动的公共仓库可能暂停定时任务；如果发生，在 Actions 页面启用即可。
