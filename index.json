@@ -106,52 +106,6 @@
           }
         }
       ]
-    },
-    {
-      "name": "dsh-narration-policy",
-      "title": {
-        "en": "Narration Policy (legacy Git)",
-        "zh": "叙述策略（旧 Git 版）"
-      },
-      "description": {
-        "en": "Optimized DeepSeek Harness narration-policy plugin, based on hentai-joshu/dsh-narration-policy",
-        "zh": "优化 DeepSeek Harness 的叙述策略，基于 hentai-joshu/dsh-narration-policy"
-      },
-      "author": "postbiancheng",
-      "homepage": "https://github.com/postbiancheng/dsh-narration-policy#readme",
-      "repository": {
-        "url": "https://github.com/postbiancheng/dsh-narration-policy"
-      },
-      "metadata": {
-        "category": "agent",
-        "keywords": [
-          "narration",
-          "agent"
-        ]
-      },
-      "versions": [
-        {
-          "version": "1.7.2",
-          "publishTimestamp": 1798733335,
-          "source": {
-            "type": "git",
-            "url": "https://github.com/postbiancheng/dsh-narration-policy",
-            "commit": "763ff4157ccafd78467707fb9285d6282dbe86a4"
-          },
-          "engines": {
-            "dsh": "^0.4.0-rc.2 || ^0.4.1-alpha.1"
-          }
-        },
-        {
-          "version": "1.7.1",
-          "publishTimestamp": 1798167782,
-          "source": {
-            "type": "git",
-            "url": "https://github.com/postbiancheng/dsh-narration-policy",
-            "commit": "30cd81a7993e91b570690078f0fd4e9ab15ab737"
-          }
-        }
-      ]
     }
   ]
 }

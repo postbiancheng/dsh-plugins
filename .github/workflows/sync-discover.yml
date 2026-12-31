@@ -34,10 +34,8 @@ jobs:
           node-version: 22
       - name: Verify index update policy
         run: node --test
-      - name: Discover public source releases and update index
+      - name: Read published npm versions and update index
         id: publish
-        env:
-          GITHUB_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           set -euo pipefail
